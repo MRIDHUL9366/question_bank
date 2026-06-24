@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Question Bank | All Papers</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --primary: #0f5132;
+    --primary-light: #198754;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --text: #1a202c;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── NAVBAR ── */
+  .navbar {
+    background: linear-gradient(135deg, #0f5132 0%, #198754 100%);
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 20px rgba(15,81,50,0.3);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .navbar-brand { display: flex; align-items: center; gap: 12px; color: white; }
+  .navbar-brand .icon {
+    width: 42px; height: 42px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .navbar-brand h1 { font-size: 1.25rem; font-weight: 700; }
+  .navbar-brand p { font-size: 0.78rem; opacity: 0.8; }
+  .nav-btn {
+    text-decoration: none; color: white;
+    padding: 9px 20px; border-radius: 8px;
+    font-weight: 600; font-size: 0.9rem;
+    transition: all 0.25s ease;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.3); transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .page-header {
+    background: linear-gradient(135deg, #0f5132 0%, #1a7a48 100%);
+    color: white;
+    padding: 50px 5%;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .page-header h2 { font-size: 2.2rem; font-weight: 800; margin-bottom: 8px; }
+  .page-header p { font-size: 1rem; opacity: 0.8; }
+  .count-badge {
+    display: inline-block; margin-top: 16px;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 20px; border-radius: 20px;
+    font-size: 0.9rem; font-weight: 600;
+  }
+
+  /* ── CONTAINER ── */
+  .container { width: 90%; max-width: 1200px; margin: 40px auto; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center; padding: 80px 40px;
+    background: white; border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+  .empty-state .emoji { font-size: 64px; display: block; margin-bottom: 20px; }
+  .empty-state h3 { font-size: 1.5rem; color: var(--primary); margin-bottom: 10px; }
+  .empty-state p { color: var(--muted); margin-bottom: 24px; }
+  .empty-state a {
+    display: inline-block; padding: 12px 28px;
+    background: var(--primary-light); color: white;
+    text-decoration: none; border-radius: 10px;
+    font-weight: 600; transition: all 0.2s;
+  }
+  .empty-state a:hover { background: var(--primary); transform: translateY(-2px); }
+
+  /* ── GRID ── */
+  .papers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+  }
+
+  /* ── CARD ── */
+  .paper-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    border: 1px solid rgba(0,0,0,0.04);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex; flex-direction: column;
+  }
+  .paper-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 42px rgba(0,0,0,0.13);
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, #0f5132, #198754);
+    color: white;
+    padding: 22px 24px;
+    position: relative; overflow: hidden;
+  }
+  .card-header::after {
+    content: '';
+    position: absolute; top: -30px; right: -30px;
+    width: 100px; height: 100px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 50%;
+  }
+  .subject-icon {
+    width: 46px; height: 46px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 12px;
+  }
+  .card-header h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
+  .card-header .school-name { font-size: 0.82rem; opacity: 0.85; }
+
+  .card-body { padding: 20px 24px; flex: 1; }
+
+  .meta-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px; font-size: 0.88rem; color: var(--muted);
+  }
+  .meta-row strong { color: var(--text); }
+
+  .section-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 16px 0;
+  }
+  .summary-box {
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .summary-box.a { background: #eff6ff; }
+  .summary-box.b { background: #fffbeb; }
+  .summary-box.c { background: #fdf4ff; }
+  .summary-box .s-count { font-size: 1.4rem; font-weight: 800; }
+  .summary-box.a .s-count { color: #1e40af; }
+  .summary-box.b .s-count { color: #92400e; }
+  .summary-box.c .s-count { color: #6b21a8; }
+  .summary-box .s-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+  .summary-box .s-section { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+  .total-row {
+    background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+    border: 1px solid #c8e6c9;
+    border-radius: 10px;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .total-row span { font-size: 0.85rem; color: var(--muted); }
+  .total-row strong { font-size: 1.2rem; color: var(--primary); font-weight: 800; }
+
+  .card-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #f1f5f9;
+  }
+  .view-paper-btn {
+    display: block;
+    text-align: center;
+    padding: 13px;
+    background: linear-gradient(135deg, #0f5132, #198754);
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600; font-size: 0.92rem;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 14px rgba(25,135,84,0.3);
+  }
+  .view-paper-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(25,135,84,0.4);
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-brand">
+    <div class="icon">📋</div>
+    <div>
+      <h1>Question Bank</h1>
+      <p>All Saved Question Papers</p>
+    </div>
+  </div>
+  <a href="{% url 'teacher_dashboard' %}" class="nav-btn">← Back to Dashboard</a>
+</nav>
+
+<div class="page-header">
+  <h2>📚 Question Paper Repository</h2>
+  <p>Browse and open all saved examination question papers</p>
+  <span class="count-badge">{{ subjects|length }} Paper{{ subjects|length|pluralize }} Saved</span>
+</div>
+
+<div class="container">
+  {% if subjects %}
+    <div class="papers-grid">
+      {% for subject in subjects %}
+        {% with two_qs=subject.question_set.all %}
+        <div class="paper-card">
+
+          <div class="card-header">
+            <div class="subject-icon">📖</div>
+            <h3>{{ subject.exam_subject }}</h3>
+            <div class="school-name">🏫 {{ subject.school.school_name }}</div>
+          </div>
+
+          <div class="card-body">
+            <div class="meta-row">
+              <span>👨‍🏫</span>
+              <span>Teacher: <strong>{{ subject.teacher_name }}</strong></span>
+            </div>
+            <div class="meta-row">
+              <span>📅</span>
+              <span>Date: <strong>{{ subject.exam_date }}</strong></span>
+            </div>
+
+            <div class="section-summary">
+              <div class="summary-box a">
+                <div class="s-count">{{ subject.question_set.all|length }}</div>
+                <div class="s-label">Questions</div>
+                <div class="s-section">Sec A (2 Mk)</div>
+              </div>
+              <div class="summary-box b">
+                <div class="s-count">—</div>
+                <div class="s-label">Questions</div>
+                <div class="s-section">Sec B (5 Mk)</div>
+              </div>
+              <div class="summary-box c">
+                <div class="s-count">—</div>
+                <div class="s-label">Questions</div>
+                <div class="s-section">Sec C (10 Mk)</div>
+              </div>
+            </div>
+
+            <div class="total-row">
+              <span>Total Questions</span>
+              <strong>{{ subject.question_set.count }}</strong>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <a href="{% url 'question_paper_detail' subject.id %}" class="view-paper-btn">
+              📄 Open Question Paper
+            </a>
+          </div>
+
+        </div>
+        {% endwith %}
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <div class="empty-state">
+      <span class="emoji">📭</span>
+      <h3>No Question Papers Yet</h3>
+      <p>You haven't saved any question papers. Start by creating one from the dashboard.</p>
+      <a href="{% url 'teacher_dashboard' %}">+ Create Question Paper</a>
+    </div>
+  {% endif %}
+</div>
+
+</body>
+</html>

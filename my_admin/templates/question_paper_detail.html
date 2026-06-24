@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Question Paper – {{ subject.exam_subject }}</title>
+
+<!-- html2pdf.js CDN for PDF generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+  :root {
+    --primary: #0f5132;
+    --primary-light: #198754;
+    --bg: #f0f4f8;
+    --text: #1a202c;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ═══════════════════════════════════
+     NAVBAR
+  ═══════════════════════════════════ */
+  .navbar {
+    background: linear-gradient(135deg, #0f5132 0%, #198754 100%);
+    padding: 16px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 20px rgba(15,81,50,0.35);
+    position: sticky; top: 0; z-index: 200;
+  }
+  .navbar-brand { color: white; }
+  .navbar-brand h1 { font-size: 1.15rem; font-weight: 700; }
+  .navbar-brand p  { font-size: 0.75rem; opacity: 0.75; margin-top: 2px; }
+
+  .nav-actions { display: flex; gap: 10px; align-items: center; }
+
+  .nav-btn {
+    text-decoration: none; color: white;
+    padding: 9px 18px; border-radius: 8px;
+    font-weight: 600; font-size: 0.85rem;
+    transition: all 0.25s ease;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    cursor: pointer;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.3); transform: translateY(-1px); }
+
+  .dl-btn {
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 18px; border-radius: 8px;
+    font-weight: 700; font-size: 0.85rem;
+    cursor: pointer; border: none;
+    transition: all 0.25s ease;
+  }
+  .dl-btn-pdf  { background: #ef4444; color: white; }
+  .dl-btn-pdf:hover  { background: #dc2626; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(239,68,68,0.4); }
+  .dl-btn-word { background: #2563eb; color: white; }
+  .dl-btn-word:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(37,99,235,0.4); }
+
+  .nav-divider { width: 1px; height: 28px; background: rgba(255,255,255,0.25); }
+
+  /* ═══════════════════════════════════
+     PAGE WRAPPER & PAPER CARD
+  ═══════════════════════════════════ */
+  .page-wrapper {
+    padding: 40px 5%;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  #exam-paper {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.11);
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+
+  /* ── Rainbow accent bar ── */
+  .accent-bar {
+    height: 6px;
+    background: linear-gradient(90deg, #0f5132, #198754, #06d6a0, #198754, #0f5132);
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* ═══════════════════════════════════
+     PAPER HEADER
+  ═══════════════════════════════════ */
+  .paper-header {
+    padding: 36px 48px 28px;
+    text-align: center;
+    border-bottom: 3px double #0f5132;
+    background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+  }
+
+  .school-logo-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .school-emblem {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, #0f5132, #198754);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px;
+    box-shadow: 0 4px 18px rgba(15,81,50,0.32);
+    border: 3px solid white;
+    outline: 2px solid #198754;
+    flex-shrink: 0;
+  }
+  .school-name-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #0f5132;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+  }
+  .school-tagline {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 4px;
+    text-align: left;
+  }
+
+  .paper-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f5132;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin: 14px 0 18px;
+  }
+
+  /* ── 4-column info strip ── */
+  .info-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 2px solid #0f5132;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .info-cell {
+    padding: 11px 14px;
+    text-align: center;
+    border-right: 1px solid #c3e6cb;
+  }
+  .info-cell:last-child { border-right: none; }
+  .info-cell .ic-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+  .info-cell .ic-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f5132;
+    margin-top: 4px;
+  }
+
+  /* ═══════════════════════════════════
+     INSTRUCTIONS BOX
+  ═══════════════════════════════════ */
+  .instructions-box {
+    margin: 22px 48px 0;
+    padding: 14px 18px;
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0 8px 8px 0;
+  }
+  .instructions-box h4 {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #92400e;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .instructions-box ol {
+    padding-left: 18px;
+    font-size: 0.85rem;
+    color: #78350f;
+    line-height: 1.85;
+  }
+
+  /* ═══════════════════════════════════
+     SECTION BLOCKS
+  ═══════════════════════════════════ */
+  .section-block {
+    padding: 28px 48px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-block:last-of-type { border-bottom: none; }
+
+  /* Section header row */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid;
+  }
+  .section-header.a { border-color: #3b82f6; }
+  .section-header.b { border-color: #f59e0b; }
+  .section-header.c { border-color: #a855f7; }
+
+  .section-badge {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.25rem;
+    color: white; flex-shrink: 0;
+  }
+  .section-badge.a { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+  .section-badge.b { background: linear-gradient(135deg, #d97706, #f59e0b); }
+  .section-badge.c { background: linear-gradient(135deg, #9333ea, #a855f7); }
+
+  .section-title-area { flex: 1; }
+  .section-title-area h2 { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+  .section-title-area p  { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  .section-pill {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .section-pill.a { background: #dbeafe; color: #1e40af; }
+  .section-pill.b { background: #fef3c7; color: #92400e; }
+  .section-pill.c { background: #f3e8ff; color: #6b21a8; }
+
+  /* ═══════════════════════════════════
+     QUESTION LIST  (no answer lines)
+  ═══════════════════════════════════ */
+  .question-list { list-style: none; }
+
+  .question-item {
+    display: flex;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px dashed #e2e8f0;
+    align-items: flex-start;
+    transition: background 0.2s;
+    border-radius: 6px;
+  }
+  .question-item:last-child { border-bottom: none; }
+  .question-item:hover {
+    background: #f8fafc;
+    padding-left: 10px; padding-right: 10px;
+    margin: 0 -10px;
+  }
+
+  .q-number {
+    min-width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 800;
+    flex-shrink: 0; margin-top: 3px;
+  }
+  .q-number.a { background: #dbeafe; color: #1e40af; }
+  .q-number.b { background: #fef3c7; color: #92400e; }
+  .q-number.c { background: #f3e8ff; color: #6b21a8; }
+
+  .q-text {
+    flex: 1;
+    font-size: 0.96rem;
+    line-height: 1.7;
+    color: var(--text);
+    padding-top: 4px;
+  }
+
+  .q-marks-tag {
+    font-size: 0.72rem; font-weight: 700;
+    padding: 3px 10px; border-radius: 10px;
+    flex-shrink: 0; align-self: center;
+  }
+  .q-marks-tag.a { background: #dbeafe; color: #1e40af; }
+  .q-marks-tag.b { background: #fef3c7; color: #92400e; }
+  .q-marks-tag.c { background: #f3e8ff; color: #6b21a8; }
+
+  /* ── Empty state ── */
+  .no-questions {
+    text-align: center; padding: 30px;
+    color: var(--muted); font-style: italic;
+    background: #f8fafc; border-radius: 10px;
+    font-size: 0.9rem;
+  }
+
+  /* ═══════════════════════════════════
+     PAPER FOOTER
+  ═══════════════════════════════════ */
+  .paper-footer {
+    padding: 22px 48px;
+    background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    border-top: 3px double #0f5132;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+  .footer-sig {
+    border-top: 2px solid #0f5132;
+    padding-top: 8px;
+    min-width: 150px;
+    text-align: center;
+  }
+  .footer-sig .sig-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+  .footer-sig .sig-space { height: 28px; }
+
+  .total-marks-banner {
+    background: linear-gradient(135deg, #0f5132, #198754);
+    color: white;
+    padding: 14px 32px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(15,81,50,0.35);
+  }
+  .total-marks-banner .tm-num   { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+  .total-marks-banner .tm-label { font-size: 0.72rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 1px; margin-top: 3px; }
+
+  /* ═══════════════════════════════════
+     PRINT STYLES
+  ═══════════════════════════════════ */
+  @media print {
+    .navbar, .no-print { display: none !important; }
+    body { background: white; }
+    .page-wrapper { padding: 0; max-width: 100%; }
+    #exam-paper { box-shadow: none; border-radius: 0; border: none; }
+    .accent-bar { background: #0f5132; animation: none; }
+    .question-item:hover { background: transparent; padding-left: 0; padding-right: 0; margin: 0; }
+    @page { margin: 1.5cm; size: A4; }
+  }
+
+  /* ═══════════════════════════════════
+     LOADING OVERLAY
+  ═══════════════════════════════════ */
+  .loading-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(15,81,50,0.85);
+    z-index: 9999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    gap: 16px;
+  }
+  .loading-overlay.active { display: flex; }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 4px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-overlay p { font-size: 1rem; font-weight: 600; opacity: 0.9; }
+</style>
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <p id="loadingText">Generating PDF…</p>
+</div>
+
+<!-- ═══════ NAVBAR ═══════ -->
+<nav class="navbar no-print">
+  <div class="navbar-brand">
+    <h1>📄 Question Paper</h1>
+    <p>{{ subject.exam_subject }} &nbsp;·&nbsp; {{ subject.school.school_name }}</p>
+  </div>
+  <div class="nav-actions">
+    <a href="{% url 'view_question_bank' %}" class="nav-btn">← All Papers</a>
+    <div class="nav-divider"></div>
+    <button class="dl-btn dl-btn-pdf"  onclick="downloadPDF()">⬇ Download PDF</button>
+    <button class="dl-btn dl-btn-word" onclick="downloadWord()">⬇ Download Word</button>
+  </div>
+</nav>
+
+<!-- ═══════ EXAM PAPER (the target element for export) ═══════ -->
+<div class="page-wrapper">
+  <div id="exam-paper">
+
+    <!-- Animated accent bar -->
+    <div class="accent-bar"></div>
+
+    <!-- ── HEADER ── -->
+    <div class="paper-header">
+      <div class="school-logo-area">
+        <div class="school-emblem">🏫</div>
+        <div>
+          <div class="school-name-text">{{ subject.school.school_name }}</div>
+          <div class="school-tagline">Excellence in Education</div>
+        </div>
+      </div>
+
+      <div class="paper-title">— Examination Question Paper —</div>
+
+      <div class="info-strip">
+        <div class="info-cell">
+          <div class="ic-label">Subject</div>
+          <div class="ic-value">{{ subject.exam_subject }}</div>
+        </div>
+        <div class="info-cell">
+          <div class="ic-label">Exam Date</div>
+          <div class="ic-value">{{ subject.exam_date }}</div>
+        </div>
+        <div class="info-cell">
+          <div class="ic-label">Teacher</div>
+          <div class="ic-value">{{ subject.teacher_name }}</div>
+        </div>
+        <div class="info-cell">
+          <div class="ic-label">Total Marks</div>
+          <div class="ic-value">{{ total_marks }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INSTRUCTIONS ── -->
+    <div class="instructions-box">
+      <h4>📌 General Instructions</h4>
+      <ol>
+        <li>All questions are compulsory.</li>
+        <li>Section A — Short answer questions &nbsp;(2 marks each). Answer in 2–3 lines.</li>
+        <li>Section B — Medium answer questions (5 marks each). Answer in 5–8 lines.</li>
+        <li>Section C — Long answer questions &nbsp;(10 marks each). Answer in detail.</li>
+        <li>Write clearly and neatly. Marks will not be awarded for illegible handwriting.</li>
+      </ol>
+    </div>
+
+    <!-- ════════════ SECTION A — 2 MARK ════════════ -->
+    {% if two_mark_questions %}
+    <div class="section-block">
+      <div class="section-header a">
+        <div class="section-badge a">A</div>
+        <div class="section-title-area">
+          <h2>Section A &nbsp;—&nbsp; Short Answer Questions</h2>
+          <p>{{ two_mark_questions|length }} Question{{ two_mark_questions|length|pluralize }} &nbsp;·&nbsp; 2 Marks Each &nbsp;·&nbsp; Total: {{ two_mark_questions|length|add:0 }} × 2 = <strong>{% with c=two_mark_questions|length %}{% widthratio c 1 2 %}{% endwith %} Marks</strong></p>
+        </div>
+        <span class="section-pill a">2 Marks Each</span>
+      </div>
+
+      <ul class="question-list">
+        {% for question in two_mark_questions %}
+        <li class="question-item">
+          <div class="q-number a">{{ forloop.counter }}</div>
+          <div class="q-text">{{ question.question_text }}</div>
+          <span class="q-marks-tag a">[2]</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <!-- ════════════ SECTION B — 5 MARK ════════════ -->
+    {% if five_mark_questions %}
+    <div class="section-block">
+      <div class="section-header b">
+        <div class="section-badge b">B</div>
+        <div class="section-title-area">
+          <h2>Section B &nbsp;—&nbsp; Medium Answer Questions</h2>
+          <p>{{ five_mark_questions|length }} Question{{ five_mark_questions|length|pluralize }} &nbsp;·&nbsp; 5 Marks Each</p>
+        </div>
+        <span class="section-pill b">5 Marks Each</span>
+      </div>
+
+      <ul class="question-list">
+        {% for question in five_mark_questions %}
+        <li class="question-item">
+          <div class="q-number b">{{ forloop.counter }}</div>
+          <div class="q-text">{{ question.question_text }}</div>
+          <span class="q-marks-tag b">[5]</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <!-- ════════════ SECTION C — 10 MARK ════════════ -->
+    {% if ten_mark_questions %}
+    <div class="section-block">
+      <div class="section-header c">
+        <div class="section-badge c">C</div>
+        <div class="section-title-area">
+          <h2>Section C &nbsp;—&nbsp; Long Answer Questions</h2>
+          <p>{{ ten_mark_questions|length }} Question{{ ten_mark_questions|length|pluralize }} &nbsp;·&nbsp; 10 Marks Each</p>
+        </div>
+        <span class="section-pill c">10 Marks Each</span>
+      </div>
+
+      <ul class="question-list">
+        {% for question in ten_mark_questions %}
+        <li class="question-item">
+          <div class="q-number c">{{ forloop.counter }}</div>
+          <div class="q-text">{{ question.question_text }}</div>
+          <span class="q-marks-tag c">[10]</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if not two_mark_questions and not five_mark_questions and not ten_mark_questions %}
+    <div class="section-block">
+      <div class="no-questions">No questions have been added to this paper yet.</div>
+    </div>
+    {% endif %}
+
+    <!-- ── FOOTER ── -->
+    <div class="paper-footer">
+      <div class="footer-sig">
+        <div class="sig-label">Invigilator's Signature</div>
+        <div class="sig-space"></div>
+      </div>
+
+      <div class="total-marks-banner">
+        <div class="tm-num">{{ total_marks }}</div>
+        <div class="tm-label">Total Marks</div>
+      </div>
+
+      <div class="footer-sig">
+        <div class="sig-label">Teacher's Signature</div>
+        <div class="sig-space"></div>
+      </div>
+    </div>
+
+  </div><!-- #exam-paper -->
+</div><!-- .page-wrapper -->
+
+
+<script>
+  /* ════════════════════════════════════
+     PDF DOWNLOAD  (html2pdf.js)
+  ════════════════════════════════════ */
+  function downloadPDF() {
+    const overlay   = document.getElementById('loadingOverlay');
+    const loadText  = document.getElementById('loadingText');
+    loadText.textContent = 'Generating PDF…';
+    overlay.classList.add('active');
+
+    const element   = document.getElementById('exam-paper');
+    const filename  = '{{ subject.exam_subject }}_{{ subject.school.school_name }}_{{ subject.exam_date }}.pdf'
+                        .replace(/\s+/g, '_');
+
+    const opt = {
+      margin:       [10, 10, 10, 10],
+      filename:     filename,
+      image:        { type: 'jpeg', quality: 0.98 },
+      html2canvas:  { scale: 2, useCORS: true, logging: false },
+      jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak:    { mode: ['css', 'legacy'] }
+    };
+
+    html2pdf()
+      .set(opt)
+      .from(element)
+      .save()
+      .then(() => overlay.classList.remove('active'))
+      .catch(() => overlay.classList.remove('active'));
+  }
+
+  /* ════════════════════════════════════
+     WORD DOWNLOAD  (HTML → .doc blob)
+  ════════════════════════════════════ */
+  function downloadWord() {
+    const overlay  = document.getElementById('loadingOverlay');
+    const loadText = document.getElementById('loadingText');
+    loadText.textContent = 'Generating Word Document…';
+    overlay.classList.add('active');
+
+    const filename = '{{ subject.exam_subject }}_{{ subject.school.school_name }}_{{ subject.exam_date }}.doc'
+                       .replace(/\s+/g, '_');
+
+    /* Word-compatible HTML with inline styles (no external CSS) */
+    const wordHtml = `
+<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ subject.exam_subject }} – Question Paper</title>
+  <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>90</w:Zoom></w:WordDocument></xml><![endif]-->
+  <style>
+    body { font-family: 'Times New Roman', serif; margin: 2cm; color: #111; }
+    h1   { font-size: 22pt; text-align: center; color: #0f5132; margin-bottom: 4px; }
+    .tagline { font-size: 9pt; text-align: center; color: #555; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+    .paper-title { font-size: 11pt; text-align: center; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: #0f5132; margin: 10px 0 16px; }
+    table.info { width: 100%; border-collapse: collapse; border: 2px solid #0f5132; margin-bottom: 18px; }
+    table.info td { border: 1px solid #c3e6cb; padding: 7px 10px; text-align: center; font-size: 10pt; }
+    table.info .lbl { font-size: 8pt; font-weight: bold; text-transform: uppercase; color: #555; display: block; }
+    table.info .val { font-size: 11pt; font-weight: bold; color: #0f5132; display: block; margin-top: 2px; }
+    .instr { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 10px 14px; margin-bottom: 20px; font-size: 9.5pt; }
+    .instr-title { font-weight: bold; color: #92400e; font-size: 9pt; text-transform: uppercase; margin-bottom: 6px; }
+    .instr ol { margin: 0; padding-left: 18px; line-height: 1.8; color: #78350f; }
+    .sec-header { border-bottom: 2px solid; padding-bottom: 8px; margin-bottom: 12px; page-break-inside: avoid; }
+    .sec-header.a { border-color: #3b82f6; }
+    .sec-header.b { border-color: #f59e0b; }
+    .sec-header.c { border-color: #a855f7; }
+    .sec-title { font-size: 14pt; font-weight: bold; margin: 0; }
+    .sec-sub   { font-size: 9pt; color: #555; margin: 2px 0 0; }
+    .sec-pill  { font-size: 8.5pt; font-weight: bold; display: inline-block; padding: 2px 10px; border-radius: 10px; }
+    .pill-a { background: #dbeafe; color: #1e40af; }
+    .pill-b { background: #fef3c7; color: #92400e; }
+    .pill-c { background: #f3e8ff; color: #6b21a8; }
+    .q-row   { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #d1d5db; font-size: 11pt; line-height: 1.6; }
+    .q-num   { font-weight: bold; color: #0f5132; min-width: 24px; }
+    .q-text  { flex: 1; }
+    .q-mark  { font-weight: bold; color: #555; white-space: nowrap; }
+    table.q-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+    table.q-table td { padding: 6px 4px; border-bottom: 1px dashed #d1d5db; font-size: 11pt; vertical-align: top; }
+    table.q-table td.num-col  { width: 28px; font-weight: bold; color: #0f5132; }
+    table.q-table td.mark-col { width: 40px; text-align: right; font-weight: bold; color: #555; }
+    .section-block { margin-bottom: 22px; page-break-inside: avoid; }
+    .footer-row { margin-top: 30px; display: flex; justify-content: space-between; }
+    .footer-sig { min-width: 150px; text-align: center; }
+    .footer-sig .line { border-top: 2px solid #0f5132; padding-top: 5px; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 1px; color: #555; }
+    .total-box { text-align: center; background: #0f5132; color: white; padding: 10px 24px; border-radius: 8px; }
+    .total-box .num { font-size: 26pt; font-weight: bold; line-height: 1; }
+    .total-box .lbl { font-size: 8pt; text-transform: uppercase; letter-spacing: 1px; }
+  </style>
+</head>
+<body>
+
+<h1>{{ subject.school.school_name }}</h1>
+<div class="tagline">Excellence in Education</div>
+<div class="paper-title">— Examination Question Paper —</div>
+
+<table class="info">
+  <tr>
+    <td><span class="lbl">Subject</span><span class="val">{{ subject.exam_subject }}</span></td>
+    <td><span class="lbl">Exam Date</span><span class="val">{{ subject.exam_date }}</span></td>
+    <td><span class="lbl">Teacher</span><span class="val">{{ subject.teacher_name }}</span></td>
+    <td><span class="lbl">Total Marks</span><span class="val">{{ total_marks }}</span></td>
+  </tr>
+</table>
+
+<div class="instr">
+  <div class="instr-title">📌 General Instructions</div>
+  <ol>
+    <li>All questions are compulsory.</li>
+    <li>Section A — Short answer questions (2 marks each). Answer in 2–3 lines.</li>
+    <li>Section B — Medium answer questions (5 marks each). Answer in 5–8 lines.</li>
+    <li>Section C — Long answer questions (10 marks each). Answer in detail.</li>
+    <li>Write clearly and neatly. Marks will not be awarded for illegible handwriting.</li>
+  </ol>
+</div>
+
+{% if two_mark_questions %}
+<div class="section-block">
+  <div class="sec-header a">
+    <p class="sec-title">Section A — Short Answer Questions &nbsp;<span class="sec-pill pill-a">2 Marks Each</span></p>
+    <p class="sec-sub">{{ two_mark_questions|length }} Question{{ two_mark_questions|length|pluralize }}</p>
+  </div>
+  <table class="q-table">
+    {% for question in two_mark_questions %}
+    <tr>
+      <td class="num-col">{{ forloop.counter }}.</td>
+      <td class="q-text">{{ question.question_text }}</td>
+      <td class="mark-col">[2]</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+{% if five_mark_questions %}
+<div class="section-block">
+  <div class="sec-header b">
+    <p class="sec-title">Section B — Medium Answer Questions &nbsp;<span class="sec-pill pill-b">5 Marks Each</span></p>
+    <p class="sec-sub">{{ five_mark_questions|length }} Question{{ five_mark_questions|length|pluralize }}</p>
+  </div>
+  <table class="q-table">
+    {% for question in five_mark_questions %}
+    <tr>
+      <td class="num-col">{{ forloop.counter }}.</td>
+      <td class="q-text">{{ question.question_text }}</td>
+      <td class="mark-col">[5]</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+{% if ten_mark_questions %}
+<div class="section-block">
+  <div class="sec-header c">
+    <p class="sec-title">Section C — Long Answer Questions &nbsp;<span class="sec-pill pill-c">10 Marks Each</span></p>
+    <p class="sec-sub">{{ ten_mark_questions|length }} Question{{ ten_mark_questions|length|pluralize }}</p>
+  </div>
+  <table class="q-table">
+    {% for question in ten_mark_questions %}
+    <tr>
+      <td class="num-col">{{ forloop.counter }}.</td>
+      <td class="q-text">{{ question.question_text }}</td>
+      <td class="mark-col">[10]</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="footer-row">
+  <div class="footer-sig"><div style="height:30px;"></div><div class="line">Invigilator's Signature</div></div>
+  <div class="total-box"><div class="num">{{ total_marks }}</div><div class="lbl">Total Marks</div></div>
+  <div class="footer-sig"><div style="height:30px;"></div><div class="line">Teacher's Signature</div></div>
+</div>
+
+</body>
+</html>`;
+
+    const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    setTimeout(() => overlay.classList.remove('active'), 600);
+  }
+</script>
+</body>
+</html>

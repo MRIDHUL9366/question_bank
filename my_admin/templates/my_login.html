@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body{
+            background:#f4f6f9;
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+        }
+
+        .login-container{
+            width:400px;
+            background:white;
+            padding:30px;
+            border-radius:10px;
+            box-shadow:0 0 15px rgba(0,0,0,0.1);
+        }
+
+        h2{
+            text-align:center;
+            margin-bottom:20px;
+            color:#1e3a8a;
+        }
+
+        .form-group{
+            margin-bottom:15px;
+        }
+
+        input{
+            width:100%;
+            padding:12px;
+            border:1px solid #ccc;
+            border-radius:5px;
+            font-size:15px;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            background:#1e3a8a;
+            color:white;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;
+            font-size:16px;
+        }
+
+        button:hover{
+            background:#152c6b;
+        }
+
+        .message{
+            padding:10px;
+            margin-bottom:15px;
+            border-radius:5px;
+        }
+
+        .success{
+            background:#d1e7dd;
+            color:#0f5132;
+        }
+
+        .error{
+            background:#f8d7da;
+            color:#842029;
+        }
+
+        .warning{
+            background:#fff3cd;
+            color:#664d03;
+        }
+
+        .register-link{
+            text-align:center;
+            margin-top:15px;
+        }
+
+        .register-link a{
+            text-decoration:none;
+            color:#1e3a8a;
+            font-weight:bold;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+
+    <h2>Login</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="form-group">
+            <input
+                type="text"
+                name="username"
+                placeholder="Username"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required
+            >
+        </div>
+
+        <button type="submit">
+            Login
+        </button>
+
+    </form>
+
+    <div class="register-link">
+        Don't have an account?
+        <a href="{% url 'my_register' %}">
+            Register
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

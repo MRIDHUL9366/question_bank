@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Bank Generator</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body{
+            background:#f4f6f9;
+        }
+
+        .navbar{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:20px 50px;
+            background:#1e3a8a;
+            color:white;
+        }
+
+        .navbar h2{
+            font-size:28px;
+        }
+
+        .nav-buttons a{
+            text-decoration:none;
+            margin-left:15px;
+        }
+
+        .btn{
+            padding:10px 20px;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;
+            font-size:16px;
+        }
+
+        .login-btn{
+            background:white;
+            color:#1e3a8a;
+        }
+
+        .register-btn{
+            background:#f59e0b;
+            color:white;
+        }
+
+        .hero{
+            height:80vh;
+            display:flex;
+            flex-direction:column;
+            justify-content:center;
+            align-items:center;
+            text-align:center;
+            padding:20px;
+        }
+
+        .hero h1{
+            font-size:50px;
+            color:#1e3a8a;
+            margin-bottom:20px;
+        }
+
+        .hero p{
+            font-size:20px;
+            color:#555;
+            max-width:700px;
+            margin-bottom:30px;
+        }
+
+        .hero-buttons a{
+            text-decoration:none;
+            margin:10px;
+        }
+
+        .hero-btn{
+            padding:12px 30px;
+            font-size:18px;
+            border:none;
+            border-radius:8px;
+            cursor:pointer;
+        }
+
+        .start-btn{
+            background:#1e3a8a;
+            color:white;
+        }
+
+        .register-hero-btn{
+            background:#f59e0b;
+            color:white;
+        }
+
+        footer{
+            text-align:center;
+            padding:20px;
+            background:#1e3a8a;
+            color:white;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>Question Bank Generator</h2>
+
+        <div class="nav-buttons">
+            <a href="{% url 'my_login' %}">
+                <button class="btn login-btn">Login</button>
+            </a>
+
+            <a href="{% url 'my_register' %}">
+                <button class="btn register-btn">Register</button>
+            </a>
+        </div>
+    </nav>
+
+    <section class="hero">
+
+        <h1>Create Question Papers Easily</h1>
+
+        <p>
+            Manage your question bank, organize 2-mark, 5-mark and
+            10-mark questions, and generate professional PDF question
+            papers within seconds.
+        </p>
+
+        <div class="hero-buttons">
+
+            <a href="{% url 'my_login' %}">
+                <button class="hero-btn start-btn">
+                    Login
+                </button>
+            </a>
+
+            <a href="{% url 'my_register' %}">
+                <button class="hero-btn register-hero-btn">
+                    Register
+                </button>
+            </a>
+
+        </div>
+
+    </section>
+
+    <footer>
+        <p>Question Bank Generator &copy; 2026</p>
+    </footer>
+
+</body>
+</html>

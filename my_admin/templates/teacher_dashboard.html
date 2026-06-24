@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Dashboard</title>
+
+<style>
+:root {
+    --primary-color: #0f5132;
+    --primary-light: #198754;
+    --accent-color: #0dcaf0;
+    --bg-color: #f8f9fa;
+    --card-bg: #ffffff;
+    --text-main: #212529;
+    --danger-color: #dc3545;
+    --info-color: #0d6efd;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    background: var(--bg-color);
+    color: var(--text-main);
+}
+
+.navbar {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.nav-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.nav-btn {
+    text-decoration: none;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.view-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.view-btn:hover {
+    background: white;
+    color: var(--primary-color);
+}
+
+.logout-btn {
+    background: var(--danger-color);
+}
+
+.logout-btn:hover {
+    background: #bd2130;
+    transform: translateY(-1px);
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
+}
+
+.welcome-card, .form-card, .accordion {
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+    border: 1px solid rgba(0,0,0,0.03);
+}
+
+.welcome-card h2 {
+    color: var(--primary-color);
+    margin-bottom: 5px;
+}
+
+.form-card h3 {
+    margin-bottom: 20px;
+    color: var(--primary-color);
+    font-size: 1.4rem;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 10px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #555;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--primary-light);
+}
+
+.accordion {
+    padding: 0;
+    overflow: hidden;
+}
+
+.accordion-btn {
+    width: 100%;
+    border: none;
+    background: #ffffff;
+    color: var(--primary-color);
+    padding: 20px;
+    text-align: left;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+}
+
+.accordion-btn:hover {
+    background: #f1f8f5;
+}
+
+.accordion-content {
+    display: none;
+    background: white;
+    padding: 25px;
+    border-top: 1px solid #eee;
+}
+
+.input-area-wrapper {
+    margin-bottom: 15px;
+}
+
+textarea {
+    width: 100%;
+    height: 100px;
+    padding: 12px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    resize: none;
+    font-size: 1rem;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--primary-light);
+}
+
+.action-row {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: opacity 0.2s;
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
+
+.add-btn { background: var(--primary-light); color: white; }
+.edit-btn { background: var(--info-color); color: white; }
+.delete-btn { background: var(--danger-color); color: white; }
+.submit-btn {
+    background: var(--primary-color);
+    color: white;
+    font-size: 1.1rem;
+    padding: 15px 30px;
+    width: 100%;
+    margin-top: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+table th, table td {
+    padding: 14px;
+    text-align: left;
+}
+
+table tr {
+    border-bottom: 1px solid #eceff1;
+}
+
+table th {
+    background: #eef2f5;
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.message {
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 6px;
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+    <h2>Teacher Dashboard</h2>
+    <div class="nav-actions">
+        <a href="{% url 'view_question_bank' %}" class="nav-btn view-btn">View Question Bank</a>
+        <a href="#" class="nav-btn logout-btn">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="welcome-card">
+        <h2>Welcome Teacher</h2>
+        <p>Manage your Question Bank smoothly</p>
+    </div>
+
+    <form action="{% url 'add_question_bank' %}" method="POST" id="questionBankForm">
+        {% csrf_token %}
+
+        <textarea name="two_mark_questions" id="hiddenTwoMark" style="display:none;"></textarea>
+        <textarea name="five_mark_questions" id="hiddenFiveMark" style="display:none;"></textarea>
+        <textarea name="ten_mark_questions" id="hiddenTenMark" style="display:none;"></textarea>
+
+        <div class="form-card">
+            <h3>Question Paper Details</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>School Name</label>
+                    <input type="text" name="school_name" placeholder="Enter school name" required>
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" name="exam_subject" placeholder="Enter subject" required>
+                </div>
+                <div class="form-group">
+                    <label>Teacher Name</label>
+                    <input type="text" name="teacher_name" placeholder="Enter teacher name" required>
+                </div>
+                <div class="form-group">
+                    <label>Exam Date</label>
+                    <input type="date" name="exam_date" required>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion">
+            <button type="button" class="accordion-btn" onclick="toggleAccordion('twoMark')">
+                <span>+ Add 2 Mark Questions</span>
+            </button>
+            <div class="accordion-content" id="twoMark">
+                <textarea id="twoMarkInput" placeholder="Enter 2 Mark Question"></textarea>
+                <div class="action-row">
+                    <button type="button" class="btn add-btn" onclick="addQuestion('twoMarkInput','twoMarkTable', 'hiddenTwoMark')">Add Question</button>
+                    <button type="button" id="twoMarkInput_update" class="btn edit-btn" onclick="updateQuestion('twoMarkInput', 'twoMarkTable', 'hiddenTwoMark')" style="display:none;">Update Question</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Question</th>
+                            <th style="width: 180px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="twoMarkTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="accordion">
+            <button type="button" class="accordion-btn" onclick="toggleAccordion('fiveMark')">
+                <span>+ Add 5 Mark Questions</span>
+            </button>
+            <div class="accordion-content" id="fiveMark">
+                <textarea id="fiveMarkInput" placeholder="Enter 5 Mark Question"></textarea>
+                <div class="action-row">
+                    <button type="button" class="btn add-btn" onclick="addQuestion('fiveMarkInput','fiveMarkTable', 'hiddenFiveMark')">Add Question</button>
+                    <button type="button" id="fiveMarkInput_update" class="btn edit-btn" onclick="updateQuestion('fiveMarkInput', 'fiveMarkTable', 'hiddenFiveMark')" style="display:none;">Update Question</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Question</th>
+                            <th style="width: 180px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fiveMarkTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="accordion">
+            <button type="button" class="accordion-btn" onclick="toggleAccordion('tenMark')">
+                <span>+ Add 10 Mark Questions</span>
+            </button>
+            <div class="accordion-content" id="tenMark">
+                <textarea id="tenMarkInput" placeholder="Enter 10 Mark Question"></textarea>
+                <div class="action-row">
+                    <button type="button" class="btn add-btn" onclick="addQuestion('tenMarkInput','tenMarkTable', 'hiddenTenMark')">Add Question</button>
+                    <button type="button" id="tenMarkInput_update" class="btn edit-btn" onclick="updateQuestion('tenMarkInput', 'tenMarkTable', 'hiddenTenMark')" style="display:none;">Update Question</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Question</th>
+                            <th style="width: 180px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tenMarkTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <button type="submit" class="btn submit-btn">Save Complete Question Bank</button>
+    </form>
+</div>
+
+<script>
+let currentRow = null;
+
+function toggleAccordion(id){
+    let content = document.getElementById(id);
+    content.style.display = (content.style.display === "block") ? "none" : "block";
+}
+
+// Rewrites hidden multiline strings matching database splitlines expectation
+function syncHiddenFields(tableId, hiddenInputId) {
+    let table = document.getElementById(tableId);
+    let lines = [];
+    for (let row of table.rows) {
+        lines.push(row.cells[0].innerText.trim());
+    }
+    document.getElementById(hiddenInputId).value = lines.join("\n");
+}
+
+function addQuestion(inputId, tableId, hiddenInputId){
+    let input = document.getElementById(inputId);
+    let question = input.value.trim();
+
+    if(question === ""){
+        alert("Please enter a question");
+        return;
+    }
+
+    let table = document.getElementById(tableId);
+    let row = table.insertRow();
+    row.insertCell(0).innerText = question;
+    row.insertCell(1).innerHTML = `
+        <button type="button" class="btn edit-btn" onclick="editQuestion(this,'${inputId}')">Edit</button>
+        <button type="button" class="btn delete-btn" onclick="deleteQuestion(this, '${tableId}', '${hiddenInputId}')">Delete</button>
+    `;
+
+    input.value = "";
+    syncHiddenFields(tableId, hiddenInputId);
+}
+
+function deleteQuestion(button, tableId, hiddenInputId){
+    button.closest("tr").remove();
+    syncHiddenFields(tableId, hiddenInputId);
+}
+
+function editQuestion(button, inputId){
+    currentRow = button.closest("tr");
+    document.getElementById(inputId).value = currentRow.cells[0].innerText;
+    document.getElementById(inputId + "_update").style.display = "inline-block";
+}
+
+function updateQuestion(inputId, tableId, hiddenInputId){
+    if(currentRow === null) return;
+
+    const updatedText = document.getElementById(inputId).value.trim();
+    if(updatedText === ""){
+        alert("Question cannot be empty");
+        return;
+    }
+
+    currentRow.cells[0].innerText = updatedText;
+    document.getElementById(inputId).value = "";
+    document.getElementById(inputId + "_update").style.display = "none";
+    currentRow = null;
+
+    syncHiddenFields(tableId, hiddenInputId);
+}
+</script>
+</body>
+</html>

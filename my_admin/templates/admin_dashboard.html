@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body{
+            background:#f4f6f9;
+        }
+
+        .navbar{
+            background:#1e3a8a;
+            color:white;
+            padding:20px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .navbar h2{
+            margin:0;
+        }
+
+        .logout-btn{
+            text-decoration:none;
+            background:#dc3545;
+            color:white;
+            padding:10px 15px;
+            border-radius:5px;
+        }
+
+        .container{
+            width:90%;
+            margin:30px auto;
+        }
+
+        .welcome-card{
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            margin-bottom:25px;
+            box-shadow:0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+            gap:20px;
+        }
+
+        .card{
+            background:white;
+            padding:25px;
+            border-radius:10px;
+            text-align:center;
+            box-shadow:0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .card h3{
+            margin-bottom:15px;
+            color:#1e3a8a;
+        }
+
+        .card p{
+            margin-bottom:20px;
+            color:#666;
+        }
+
+        .card a{
+            text-decoration:none;
+            background:#1e3a8a;
+            color:white;
+            padding:10px 15px;
+            border-radius:5px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h2>Question Bank Admin Dashboard</h2>
+
+        <a href="{% url 'my_logout' %}" class="logout-btn">
+            Logout
+        </a>
+    </div>
+
+    <div class="container">
+
+        <div class="welcome-card">
+            <h2>Welcome {{ request.user.first_name }}</h2>
+            <p>Manage schools, subjects, questions and question papers.</p>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <div class="card">
+                <h3>Schools</h3>
+                <p>Add and manage schools.</p>
+                <a href="#">Manage Schools</a>
+            </div>
+
+            <div class="card">
+                <h3>Subjects</h3>
+                <p>Add and manage subjects.</p>
+                <a href="#">Manage Subjects</a>
+            </div>
+
+            <div class="card">
+                <h3>Questions</h3>
+                <p>Add 2, 5 and 10 mark questions.</p>
+                <a href="#">Manage Questions</a>
+            </div>
+
+            <div class="card">
+                <h3>Question Papers</h3>
+                <p>Generate question papers.</p>
+                <a href="#">Generate Paper</a>
+            </div>
+
+            <div class="card">
+                <h3>Registered Users</h3>
+                <p>View all registered users.</p>
+                <a href="#">View Users</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
