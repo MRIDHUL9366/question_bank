@@ -21,6 +21,16 @@ class Subject(models.Model):
     def __str__(self):
         return self.exam_subject
 
+    def get_two_mark_questions(self):
+        return self.question_set.filter(exam_marks=2)
+
+    def get_five_mark_questions(self):
+        return self.question_set.filter(exam_marks=5)
+
+    def get_ten_mark_questions(self):
+        return self.question_set.filter(exam_marks=10)
+
+
 
 class Question(models.Model):
 

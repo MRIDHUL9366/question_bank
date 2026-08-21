@@ -1,21 +1,15 @@
 from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login
-from django.shortcuts import render, redirect
+from django.contrib.auth import authenticate, login, logout
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from .models import School
-from .models import Subject
-from .models import Question
-
+from .models import School, Subject, Question
 
 
 def index(request):
     return render(request, 'index.html')
 
 
-
-
 def my_login(request):
-
     if request.method == "POST":
         username = request.POST.get("username")
         password = request.POST.get("password")
@@ -25,8 +19,6 @@ def my_login(request):
             username=username,
             password=password
         )
-        #user123 -- user login
-        # mridhul@123 -- admin
 
         if user is not None and user.is_superuser:
             login(request, user)
@@ -44,14 +36,13 @@ def my_login(request):
     return render(request, 'my_login.html')
 
 
-
 def my_logout(request):
+    logout(request)
+    messages.success(request, "Logged out successfully!")
     return redirect("index")
 
 
-
 def register(request):
-
     if request.method == "POST":
         first_name = request.POST.get("first_name")
         email = request.POST.get("email")
@@ -61,22 +52,21 @@ def register(request):
 
         if password != confirm_password:
             messages.error(request, "Passwords do not match!")
-            return redirect('register')
+            return redirect('my_register')
 
         if User.objects.filter(username=username).exists():
             messages.warning(request, "Username already exists!")
-            return redirect('register')
+            return redirect('my_register')
 
         if User.objects.filter(email=email).exists():
             messages.warning(request, "Email already exists!")
-            return redirect('register')
+            return redirect('my_register')
 
         User.objects.create_user(
             first_name=first_name,
             email=email,
             username=username,
             password=password,
-            # is_superuser=True,
         )
 
         messages.success(request, "Registration successful! Please login.")
@@ -85,39 +75,26 @@ def register(request):
     return render(request, 'my_register.html')
 
 
-
 def admin_dashboard(request):
-
     return render(request, 'admin_dashboard.html')
 
 
-
 def teacher_dashboard(request):
-
     return render(request, 'teacher_dashboard.html')
 
 
 def add_question_bank(request):
-
     if request.method == "POST":
-
         school_name = request.POST.get("school_name")
-
-        teacher_name = request.POST.get("teacher_name")
-
         exam_subject = request.POST.get("exam_subject")
-
+        teacher_name = request.POST.get("teacher_name")
         exam_date = request.POST.get("exam_date")
 
-        two_mark_questions = request.POST.get("two_mark_questions")
+        two_mark_text = request.POST.get("two_mark_questions", "")
+        five_mark_text = request.POST.get("five_mark_questions", "")
+        ten_mark_text = request.POST.get("ten_mark_questions", "")
 
-        five_mark_questions = request.POST.get("five_mark_questions")
-
-        ten_mark_questions = request.POST.get("ten_mark_questions")
-
-        school, created = School.objects.get_or_create(
-            school_name=school_name
-        )
+        school, _ = School.objects.get_or_create(school_name=school_name)
 
         subject = Subject.objects.create(
             school=school,
@@ -126,66 +103,43 @@ def add_question_bank(request):
             exam_date=exam_date
         )
 
-        if two_mark_questions:
+        def save_questions(text_block, marks):
+            if text_block:
+                for line in text_block.splitlines():
+                    q_text = line.strip()
+                    if q_text:
+                        Question.objects.create(
+                            subject=subject,
+                            question_text=q_text,
+                            exam_marks=marks
+                        )
 
-            for question in two_mark_questions.splitlines():
+        save_questions(two_mark_text, 2)
+        save_questions(five_mark_text, 5)
+        save_questions(ten_mark_text, 10)
 
-                if question.strip():
+        messages.success(request, "Question Bank added successfully!")
+        return redirect('view_question_bank')
 
-                    Question.objects.create(
-                        subject=subject,
-                        question_text=question.strip(),
-                        exam_marks=2
-                    )
-
-        if five_mark_questions:
-
-            for question in five_mark_questions.splitlines():
-
-                if question.strip():
-
-                    Question.objects.create(
-                        subject=subject,
-                        question_text=question.strip(),
-                        exam_marks=5
-                    )
-
-        if ten_mark_questions:
-
-            for question in ten_mark_questions.splitlines():
-
-                if question.strip():
-
-                    Question.objects.create(
-                        subject=subject,
-                        question_text=question.strip(),
-                        exam_marks=10
-                    )
-
-        messages.success(request,"Question Bank Saved Successfully")
-
-        return redirect("teacher_dashboard")
-
-    return render(request, "teacher_dashboard.html")
-
+    return redirect('teacher_dashboard')
 
 
 def view_question_bank(request):
-    subjects = Subject.objects.select_related('school').prefetch_related('question_set').order_by('-id')
+    subjects = Subject.objects.all().order_by('-id')
     return render(request, 'view_question_bank.html', {'subjects': subjects})
 
 
-
 def question_paper_detail(request, subject_id):
-    subject = Subject.objects.select_related('school').get(id=subject_id)
-    two_mark_questions = subject.question_set.filter(exam_marks=2)
-    five_mark_questions = subject.question_set.filter(exam_marks=5)
-    ten_mark_questions = subject.question_set.filter(exam_marks=10)
+    subject = get_object_or_404(Subject, id=subject_id)
+    two_mark_questions = Question.objects.filter(subject=subject, exam_marks=2)
+    five_mark_questions = Question.objects.filter(subject=subject, exam_marks=5)
+    ten_mark_questions = Question.objects.filter(subject=subject, exam_marks=10)
 
-    # Calculate total marks
-    total_marks = (two_mark_questions.count() * 2) + \
-                  (five_mark_questions.count() * 5) + \
-                  (ten_mark_questions.count() * 10)
+    total_marks = (
+        sum(q.exam_marks for q in two_mark_questions) +
+        sum(q.exam_marks for q in five_mark_questions) +
+        sum(q.exam_marks for q in ten_mark_questions)
+    )
 
     context = {
         'subject': subject,
@@ -195,3 +149,7 @@ def question_paper_detail(request, subject_id):
         'total_marks': total_marks,
     }
     return render(request, 'question_paper_detail.html', context)
+
+
+
+

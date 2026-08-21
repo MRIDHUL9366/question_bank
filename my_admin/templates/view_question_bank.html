@@ -234,7 +234,6 @@
   {% if subjects %}
     <div class="papers-grid">
       {% for subject in subjects %}
-        {% with two_qs=subject.question_set.all %}
         <div class="paper-card">
 
           <div class="card-header">
@@ -255,17 +254,17 @@
 
             <div class="section-summary">
               <div class="summary-box a">
-                <div class="s-count">{{ subject.question_set.all|length }}</div>
+                <div class="s-count">{{ subject.get_two_mark_questions.count }}</div>
                 <div class="s-label">Questions</div>
                 <div class="s-section">Sec A (2 Mk)</div>
               </div>
               <div class="summary-box b">
-                <div class="s-count">—</div>
+                <div class="s-count">{{ subject.get_five_mark_questions.count }}</div>
                 <div class="s-label">Questions</div>
                 <div class="s-section">Sec B (5 Mk)</div>
               </div>
               <div class="summary-box c">
-                <div class="s-count">—</div>
+                <div class="s-count">{{ subject.get_ten_mark_questions.count }}</div>
                 <div class="s-label">Questions</div>
                 <div class="s-section">Sec C (10 Mk)</div>
               </div>
@@ -284,7 +283,6 @@
           </div>
 
         </div>
-        {% endwith %}
       {% endfor %}
     </div>
 
